@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#FFF8F0">
+  <title>我们的时光</title>
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Firebase Compat SDKs（常规脚本，同步加载） -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+  <div id="app" class="app-container">
+    <!-- 登录页 -->
+    <div id="login-screen" class="screen">
+      <div class="login-wrapper">
+        <div class="login-brand">
+          <div class="login-icon">
+            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="38" fill="url(#grad1)" opacity="0.3"/>
+              <defs>
+                <radialGradient id="grad1" cx="50%" cy="40%" r="50%">
+                  <stop offset="0%" stop-color="#E8A87C"/>
+                  <stop offset="100%" stop-color="#F5E6D3"/>
+                </radialGradient>
+              </defs>
+              <path d="M28 48C22 44 18 36 20 28C22 20 30 16 40 18C50 20 56 28 54 36C52 44 44 48 40 50C36 52 32 50 28 48Z" fill="#E8A87C" opacity="0.6"/>
+              <path d="M36 30C38 26 44 26 46 30" stroke="#D4956B" stroke-width="2" stroke-linecap="round" fill="none"/>
+              <circle cx="33" cy="36" r="2" fill="#D4956B"/>
+              <circle cx="47" cy="36" r="2" fill="#D4956B"/>
+            </svg>
+          </div>
+          <h1 class="login-title">我们的时光</h1>
+          <p class="login-subtitle">只属于两个人的小世界</p>
+        </div>
+        <div class="login-form">
+          <div class="input-group" id="password-group">
+            <input
+              type="password"
+              id="password-input"
+              class="login-input"
+              placeholder="输入我们的密码"
+              autocomplete="off"
+              maxlength="20"
+            >
+          </div>
+          <button id="login-btn" class="login-btn">
+            <span class="btn-text">进入</span>
+          </button>
+          <p id="login-error" class="login-error"></p>
+        </div>
+        <div class="login-hint">
+          <p>首次使用？输入一个你们约定的密码即可开始</p>
+        </div>
+      </div>
+      <div class="login-bg-decor">
+        <div class="decor-circle decor-1"></div>
+        <div class="decor-circle decor-2"></div>
+        <div class="decor-circle decor-3"></div>
+      </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="main-screen" class="screen hidden">
+      <div id="page-content" class="page-content">
+        <!-- 相册页 -->
+        <div id="album-page" class="page">
+          <div class="page-header">
+            <h2 class="page-title">旅行相册</h2>
+            <p class="page-desc" id="album-count">0 个回忆</p>
+          </div>
+          <div id="album-list" class="album-list">
+            <div class="empty-state" id="album-empty">
+              <div class="empty-icon">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="6" y="8" width="36" height="32" rx="4" stroke="#D4C5B9" stroke-width="1.5" fill="none"/>
+                  <circle cx="17" cy="18" r="4" stroke="#D4C5B9" stroke-width="1.5" fill="none"/>
+                  <path d="M6 32L16 24L24 30L32 22L42 32" stroke="#D4C5B9" stroke-width="1.5" fill="none"/>
+                </svg>
+              </div>
+              <p class="empty-text">还没有照片哦</p>
+              <p class="empty-hint">点击右下角 + 上传第一张回忆吧</p>
+            </div>
+          </div>
+          <div id="album-loading" class="loading-state hidden">
+            <div class="loading-spinner"></div>
+          </div>
+        </div>
+
+        <!-- 愿望清单页 -->
+        <div id="wishlist-page" class="page hidden">
+          <div class="page-header">
+            <h2 class="page-title">愿望清单</h2>
+            <p class="page-desc" id="wishlist-stats">0 个愿望 · 0 个已实现</p>
+          </div>
+          <div id="wishlist-list" class="wishlist-list">
+            <div class="empty-state" id="wishlist-empty">
+              <div class="empty-icon">
+                <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M24 8L29.6 18.6L41 20.8L33 29L34.6 40L24 35L13.4 40L15 29L7 20.8L18.4 18.6L24 8Z" stroke="#D4C5B9" stroke-width="1.5" fill="none"/>
+                </svg>
+              </div>
+              <p class="empty-text">还没有愿望哦</p>
+              <p class="empty-hint">一起写下想去的地方、想做的事吧</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设置页 -->
+        <div id="settings-page" class="page hidden">
+          <div class="page-header">
+            <h2 class="page-title">设置</h2>
+          </div>
+          <div class="settings-list">
+            <div class="settings-item" id="settings-change-password">
+              <div class="settings-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="settings-icon">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0110 0v4"/>
+                </svg>
+                <span>修改密码</span>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#D4C5B9" stroke-width="2" class="settings-arrow">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </div>
+            <div class="settings-item" id="settings-about">
+              <div class="settings-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="settings-icon">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                <span>关于</span>
+              </div>
+              <svg viewBox="0 0 24 24" fill="none" stroke="#D4C5B9" stroke-width="2" class="settings-arrow">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </div>
+            <div class="settings-item logout-item" id="settings-logout">
+              <div class="settings-item-left">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="settings-icon">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/>
+                </svg>
+                <span>退出登录</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部导航栏 -->
+      <nav id="bottom-nav" class="bottom-nav">
+        <button class="nav-item active" data-page="album">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="nav-icon">
+            <rect x="2" y="2" width="20" height="20" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="M2 14l4-4 5 4 4-4 7 6"/>
+          </svg>
+          <span>相册</span>
+        </button>
+        <button class="nav-item" data-page="wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="nav-icon">
+            <path d="M12 2l2.8 5.7L21 8.5l-4.5 4.4L17.6 20 12 17l-5.6 3L7.5 12.9 3 8.5l6.2-.8L12 2z"/>
+          </svg>
+          <span>愿望</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="nav-icon">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+          <span>设置</span>
+        </button>
+      </nav>
+
+      <!-- 照片上传悬浮按钮 -->
+      <button id="fab-upload" class="fab fab-upload" title="上传照片">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+
+      <!-- 愿望添加悬浮按钮 -->
+      <button id="fab-wish" class="fab fab-wish hidden" title="添加愿望">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 上传照片弹窗 -->
+  <div id="upload-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-upload">
+      <div class="modal-header">
+        <h3>上传照片</h3>
+        <button class="modal-close" id="upload-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="upload-preview" id="upload-preview">
+          <div class="upload-placeholder" id="upload-placeholder">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M24 8v24M8 20h32" stroke="#D4C5B9" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="4" width="40" height="40" rx="8" stroke="#D4C5B9" stroke-width="1.5" fill="none"/>
+            </svg>
+            <span>点击选择照片</span>
+          </div>
+          <img id="upload-preview-img" class="hidden" alt="预览">
+        </div>
+        <input type="file" id="upload-file-input" accept="image/*" class="hidden">
+        <textarea
+          id="upload-note"
+          class="input-textarea"
+          placeholder="写一句备注吧..."
+          maxlength="200"
+          rows="2"
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="upload-submit" class="btn-primary" disabled>上传</button>
+      </div>
+      <div class="upload-progress hidden" id="upload-progress">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span id="progress-text">上传中...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片详情弹窗 -->
+  <div id="photo-detail-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-photo">
+      <div class="modal-header">
+        <span id="photo-detail-date"></span>
+        <button class="modal-close" id="photo-detail-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <img id="photo-detail-img" alt="照片详情">
+        <p id="photo-detail-note" class="photo-detail-note"></p>
+        <button id="photo-detail-delete" class="btn-delete">删除这张照片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑愿望弹窗 -->
+  <div id="wish-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wish">
+      <div class="modal-header">
+        <h3 id="wish-modal-title">添加愿望</h3>
+        <button class="modal-close" id="wish-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input
+          type="text"
+          id="wish-input"
+          class="input-text"
+          placeholder="一起想做的事..."
+          maxlength="100"
+        >
+      </div>
+      <div class="modal-footer">
+        <button id="wish-submit" class="btn-primary" disabled>保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改密码弹窗 -->
+  <div id="password-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-password">
+      <div class="modal-header">
+        <h3>修改密码</h3>
+        <button class="modal-close" id="password-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="old-password-input" class="input-text" placeholder="当前密码" maxlength="20">
+        <input type="password" id="new-password-input" class="input-text" placeholder="新密码" maxlength="20">
+      </div>
+      <div class="modal-footer">
+        <button id="password-submit" class="btn-primary">确认修改</button>
+        <p id="password-error" class="form-error"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关于弹窗 -->
+  <div id="about-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-about">
+      <div class="modal-header">
+        <h3>关于</h3>
+        <button class="modal-close" id="about-close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body about-content">
+        <div class="about-app-name">我们的时光</div>
+        <p class="about-desc">一个只属于两个人的小世界</p>
+        <p class="about-desc">记录旅途的风景，写下共同的愿望</p>
+        <p class="about-desc about-version">v1.0.0</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- 应用脚本 -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/album.js"></script>
+  <script src="js/wishlist.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>
